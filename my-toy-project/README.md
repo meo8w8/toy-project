@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 메랩(Maple Wrapped)
 
-## Getting Started
+> 한 줄 소개: 넥슨 Open API를 활용하여 메이플스토리 닉네임을 입력하면 2026년 한 해동안의 성장 과정을 보여주는 웹 서비스입니다.
 
-First, run the development server:
+## 사용 기술
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- Next.js 16 (App Router), TypeScript, Tailwind CSS 4
+- NEXON Open API (메이플스토리) — `date` 파라미터로 과거 시점 데이터 조회
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 화면 구성
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| 경로                           | 설명                                         |
+| ------------------------------ | -------------------------------------------- |
+| `/`                            | 메인 — 닉네임 검색                           |
+| `/diary/[name]`                | 올해 요약 — 1/1 vs 지금 (레벨·전투력·유니온) |
+| `/diary/[name]/months`         | 월별 상세 비교 — 1~12월 카드                 |
+| `/diary/[name]/months/[month]` | 월 상세 — 해당 월 기록 + 전월 대비 변화      |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 공통 미션 체크
 
-## Learn More
+- 메인페이지 포함 페이지 3개 이상 만들기
+  - 완료 체크: - [V] 메인 및 주요 서브 페이지 등 3개 이상의 화면과 공통 레이아웃(내비게이션 등)이 연결되었는가?
 
-To learn more about Next.js, take a look at the following resources:
+- 데이터 패칭 및 로딩/에러 처리
+  - 공개 API 또는 로컬 JSON/Mock 데이터 활용하기
+    - 완료 체크:
+      - [V] 로딩 중: 스피너, 스켈레톤, 로딩 안내 등 대기 화면이 보이는가?
+      - [V] 데이터 있음: 목록/상세 데이터가 정상 렌더링되는가?
+      - [V] 데이터 없음(Empty): 검색/필터 결과나 목록이 0건일 때 안내 UI가 보이는가?
+      - [V] 에러 발생: 호출 실패나 오류 시 화면이 깨지지 않고 에러 메시지(및 재시도/이동 안내)가 보이는가?
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 주차별 진행 상황
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- 1주차 (12/06): 프로젝트 세팅 및 아이디어 구상
+- 2주차 (12/13): 화면 구현 (공통 레이아웃, 페이지 라우팅)
+- 3주차 (12/20): 넥슨 OpenAPI 연동 (캐릭터 ocid 조회, 공통 API 호출 함수 작성, 에러 처리)
 
-## Deploy on Vercel
+## 트러블슈팅 / 기억에 남는 이슈 (선택)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- 상황: 메인에서 닉네임을 검색한 뒤 다시 메인으로 돌아오면, 검색창에 이전 닉네임과 에러 문구가 그대로 남아 있음
+- 원인: `cacheComponents` 옵션 때문에 Next.js 16이 이전 화면을 숨겨서 보관하고, `useState` 초기값은 컴포넌트가 처음 만들어질 때만 적용됨
+- 해결: 제출할 때 `setName("")`으로 입력창을 비우고, 입력을 시작하면 에러 문구를 지우도록 처리

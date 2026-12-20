@@ -24,3 +24,17 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+@theme {
+  --color-maple-50: #fdf3f3;
+  --color-maple-100: #fce4e4;
+  --color-maple-200: #facfce;
+  --color-maple-300: #f5adac;
+  --color-maple-400: #ee7d7b;
+  --color-maple-500: #e25451;
+  --color-maple-600: #ce3734;
+  --color-maple-700: #bf2f2c;
+  --color-maple-800: #8f2725;
+  --color-maple-900: #782624;
+  --color-maple-950: #410f0e;
+}
