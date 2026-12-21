@@ -33,16 +33,16 @@ export default async function MonthPage({ params }: Props) {
     return <EmptyState message={`${month}월 기록이 없어요.`} action={back} />;
   }
 
-  const levelUp = diff(end.level, start.level);
-  const powerUp = diff(end.combatPower, start.combatPower);
-  const unionUp = diff(end.unionLevel, start.unionLevel);
+  const levelUp = detail.start?.combatPower ? diff(end.level, start.level) : null;
+  const powerUp = detail.start?.combatPower ? diff(end.combatPower, start.combatPower) : null;
+  const unionUp = detail.start?.combatPower ? diff(end.unionLevel, start.unionLevel) : null;
 
   return (
     <section>
       {back}
       <h1 className="mt-2 mb-3 text-2xl font-bold">
-        {detail.name}님의 {month}월{" "}
-        <span className="text-base font-normal text-slate-400">
+        {detail.name}님의 {month}월
+        <span className="text-base font-normal text-slate-400 ml-2">
           ({range.from} ~ {range.to})
         </span>
       </h1>

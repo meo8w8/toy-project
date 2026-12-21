@@ -76,7 +76,7 @@ export default async function SummaryPage({ params }: Props) {
         badge={levelUp != null ? `${sign(levelUp)}${levelUp.toLocaleString()}` : undefined}
       >
         <Compare
-          before={start ? start.level.toLocaleString() : "-"}
+          before={start ? start.level.toLocaleString() : "0"}
           after={end.level.toLocaleString()}
         />
       </Card>
@@ -101,8 +101,8 @@ export default async function SummaryPage({ params }: Props) {
         badge={unionUp != null ? `${sign(unionUp)}${unionUp.toLocaleString()}` : undefined}
       >
         <Compare
-          before={start?.unionLevel?.toLocaleString() ?? "-"}
-          after={end.unionLevel?.toLocaleString() ?? "-"}
+          before={start?.unionLevel?.toLocaleString() ?? "0"}
+          after={end.unionLevel?.toLocaleString() ?? "0"}
         />
       </Card>
 

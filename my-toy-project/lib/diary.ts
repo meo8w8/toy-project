@@ -25,6 +25,12 @@ import type {
   Summary,
 } from "./types";
 
+// 해당 캐릭터의 첫 기록 날짜. 없으면 undefined
+function getFirstDate(daily: DailyCombat[], month: number) {
+  const prefix = monthFirstDate(month).slice(0, 8); // 년월
+  return daily.find((d) => d.date.startsWith(prefix))?.date;
+}
+
 // 특정 날짜 정보 (date 생략 = 최신). 그 시점에 캐릭터가 없었으면 null
 async function getSnapshot(
   ocid: string,
@@ -139,15 +145,28 @@ export async function getMonthly(name: string): Promise<Monthly | null> {
   const ocid = await getOcid(name);
   if (!ocid) return null;
 
+  // 첫 기록일을 찾으려면 매일 전투력이 먼저 필요해서 위로 올림
+  const daily = await getDailyCombat(ocid);
+
   const months: (Snapshot | null)[] = [];
   for (let month = 1; month <= 12; month++) {
-    if (isPast(month)) {
-      months.push(await getSnapshot(ocid, monthFirstDate(month)));
-    } else {
+    if (!isPast(month)) {
       months.push(null); // 아직 안 온 달
+      continue;
     }
+
+    // 1일 기록이 있으면 그걸로
+    let snap = await getSnapshot(ocid, monthFirstDate(month));
+
+    // 없으면(이번 달 중간에 생성) 이번 달 첫 기록일로
+    if (!snap) {
+      const firstDate = getFirstDate(daily, month);
+      if (firstDate) snap = await getSnapshot(ocid, firstDate);
+    }
+
+    months.push(snap); // 끝까지 없으면 null → "기록 없음"
   }
-  const daily = await getDailyCombat(ocid);
+
   return { name, months, bestCombat: bestByMonth(daily).slice(1) };
 }
 
@@ -177,9 +196,24 @@ export async function getMonthDetail(name: string, month: number) {
 
   const daily = await getDailyCombat(ocid);
   const best = bestByMonth(daily);
-  const startDate = monthLastDate(month - 1); // 전달 말일
+
+  let startDate: string | undefined = monthLastDate(month - 1); // 전달 말일
+  let start = await getSnapshot(ocid, startDate);
+
+  if(!start) {
+    startDate = getFirstDate(daily, month);
+    if (!startDate) {
+      return {
+        name, range, start: null, end: null, changes: [],
+        hasPrev: month > 1 && best[month - 1] != null,
+        hasNext: month < 12 && best[month + 1] != null,
+      };
+    }
+
+    start = await getSnapshot(ocid, startDate);
+    range.from = startDate;
+  }
   const endDate = isOngoing ? undefined : range.to; // undefined = 최신
-  const start = await getSnapshot(ocid, startDate);
   const end = await getSnapshot(ocid, endDate);
   const sourceStart = await getChangeSource(ocid, startDate);
   const sourceEnd = await getChangeSource(ocid, endDate);

@@ -42,8 +42,8 @@ export function ChangeList({ changes }: { changes: Change[] }) {
                       />
                     </span>
                   ) : c.type ? (
-                    <span className="flex h-8 w-15 shrink-0 items-center justify-center text-center text-xs leading-tight text-slate-500">
-                      {c.type}
+                    <span className="flex h-8 w-13 shrink-0 items-center justify-center text-center text-xs leading-tight text-slate-500 whitespace-pre-line">
+                      {c.type.replace(" ", "\n").replace("(", "\n(")}
                     </span>
                   ) : (
                     <span className="h-8 w-8" />
