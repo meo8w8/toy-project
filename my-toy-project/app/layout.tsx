@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "React CoP 토이프로젝트",
+  title: "메랩",
   description: "React CoP 토이프로젝트",
 };
 
