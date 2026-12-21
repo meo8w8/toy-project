@@ -177,10 +177,11 @@ export async function getMonthDetail(name: string, month: number) {
 
   const daily = await getDailyCombat(ocid);
   const best = bestByMonth(daily);
+  const startDate = monthLastDate(month - 1); // 전달 말일
   const endDate = isOngoing ? undefined : range.to; // undefined = 최신
-  const start = await getSnapshot(ocid, range.from);
+  const start = await getSnapshot(ocid, startDate);
   const end = await getSnapshot(ocid, endDate);
-  const sourceStart = await getChangeSource(ocid, range.from);
+  const sourceStart = await getChangeSource(ocid, startDate);
   const sourceEnd = await getChangeSource(ocid, endDate);
 
   if (start) {
@@ -190,5 +191,5 @@ export async function getMonthDetail(name: string, month: number) {
     end.combatPower = best[month]?.value ?? null;
   }
 
-  return { name, range, start, end, changes: diffAll(sourceStart, sourceEnd) };
+  return {name, range, start, end, changes: diffAll(sourceStart, sourceEnd), hasPrev: month > 1 && best[month - 1] != null, hasNext: month < 12 && best[month + 1] != null, };
 }

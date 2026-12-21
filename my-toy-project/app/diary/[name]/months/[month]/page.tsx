@@ -6,7 +6,6 @@ import { ChangeList } from "@/components/ChangeList";
 import { Card } from "@/components/Card";
 import { getMonthDetail } from "@/lib/diary";
 import { formatKoreanNumber, sign, diff } from "@/lib/number";
-import { isPast } from "@/lib/date";
 
 interface Props {
   params: Promise<{ name: string; month: string }>;
@@ -73,7 +72,7 @@ export default async function MonthPage({ params }: Props) {
       <h2 className="mt-8 mb-2 font-semibold">{month}월에 바뀐 항목</h2>
       <ChangeList changes={detail.changes} />
       <nav className="mt-6 flex justify-between text-sm">
-        {month > 1 ? (
+        {detail.hasPrev ? (
           <Link
             href={`/diary/${name}/months/${month - 1}`}
             className="text-sm text-maple-700 hover:underline"
@@ -83,7 +82,7 @@ export default async function MonthPage({ params }: Props) {
         ) : (
           <span />
         )}
-        {isPast(month + 1) && (
+        {detail.hasNext && (
           <Link
             href={`/diary/${name}/months/${month + 1}`}
             className="text-sm text-maple-700 hover:underline"
