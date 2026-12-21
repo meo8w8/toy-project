@@ -40,12 +40,14 @@ export default async function MonthPage({ params }: Props) {
   return (
     <section>
       {back}
-      <h1 className="mt-2 mb-3 text-2xl font-bold">
-        {detail.name}님의 {month}월
-        <span className="text-base font-normal text-slate-400 ml-2">
+      <div className="mt-2 mb-3 flex flex-wrap items-baseline gap-x-2">
+        <h1 className="text-2xl font-bold">
+          {detail.name}님의 {month}월
+        </h1>
+        <span className="text-sm font-normal text-slate-400 whitespace-nowrap">
           ({range.from} ~ {range.to})
         </span>
-      </h1>
+      </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Card
