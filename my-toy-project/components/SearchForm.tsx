@@ -44,7 +44,7 @@ export function SearchForm({
         placeholder="캐릭터명"
         className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2"
       />
-      <Button type="submit">{btnName}</Button>
+      <Button type="submit" className="shrink-0 whitespace-nowrap">{btnName}</Button>
     </form>
   );
 }
