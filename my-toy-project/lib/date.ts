@@ -24,7 +24,7 @@ export function yearStartDate() {
 
 // 이 달 1일이 이미 지났는지 (지난 달만 조회 가능). JS 의 월은 0부터라 month - 1
 export function isPast(month: number) {
-  return new Date(thisYear(), month - 1, 1) < new Date();
+  return new Date(thisYear(), month - 1, 1) <= new Date();
 }
 
 // Date → "YYYY-MM-DD"

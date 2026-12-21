@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EmptyState } from "@/components/EmptyState";
 import { Card } from "@/components/Card";
-import { formatKoreanNumber } from "@/lib/format";
+import { formatKoreanNumber } from "@/lib/number";
 import { getMonthly } from "@/lib/diary";
 
 interface Props {
@@ -32,11 +32,10 @@ export default async function MonthsPage({ params }: Props) {
   return (
     <section>
       {back}
-      <h1 className="mt-2 mb-6 text-2xl font-bold">
-        {data.name}의 월별 성장 기록
+      <h1 className="mt-2 mb-3 text-2xl font-bold">
+        {data.name}님의 월별 성장 기록
       </h1>
 
-      {/* TODO: 레벨/전투력 꺾은선 그래프 */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
         {data.months.map((m, i) =>
           m ? (

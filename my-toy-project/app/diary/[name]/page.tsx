@@ -3,7 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Card } from "@/components/Card";
-import { formatKoreanNumber } from "@/lib/format";
+import { formatKoreanNumber, sign, diff } from "@/lib/number";
 import { getSummary } from "@/lib/diary";
 
 // Next 15+에서는 params가 Promise<{ name: string }> 형태로 들어옴
@@ -17,7 +17,7 @@ function Compare({ before, after }: { before: string; after: string }) {
     <p className="flex items-center justify-center gap-4 text-2xl font-bold">
       <span className="text-slate-400">{before}</span>
       <span className="text-slate-300">→</span>
-      <span className="text-emerald-700">{after}</span>
+      <span className="text-slate-800">{after}</span>
     </p>
   );
 }
@@ -29,15 +29,22 @@ export default async function SummaryPage({ params }: Props) {
 
   // start: 1월 1일 기록, end: 지금 기록, combat: 전투력 변화 기록
   const { start, end, combat } = s;
-  // 유니온 레벨 변화 계산 (둘 다 null이면 null, 하나만 null이면 null, 둘 다 있으면 차이)
-  const unionUp =
-    start?.unionLevel != null && end.unionLevel != null
-      ? end.unionLevel - start.unionLevel
-      : null;
+
+  // 캐릭터 레벨 변화 계산
+  const levelUp = diff(end?.level, start?.level);
+  // 전투력 변화 계산
+  const powerUp = diff(combat.end?.value, combat.start?.value);
+  // 유니온 레벨 변화 계산
+  const unionUp = diff(end?.unionLevel, start?.unionLevel);
 
   return (
     <section className="mx-auto max-w-xl space-y-4">
-      <header className="flex items-center justify-between rounded-xl bg-white p-5 shadow-sm">
+      <h1 className="mt-2 mb-3 text-2xl font-bold">
+        {s.name}님의 올해 요약
+      </h1>
+
+        <Card>
+      <div className="flex items-center justify-between">
         <div>
           <p className="text-xs tracking-widest text--500">2026 메랩</p>
           <h1 className="text-2xl font-bold">{s.name}</h1>
@@ -45,7 +52,7 @@ export default async function SummaryPage({ params }: Props) {
             {s.world} · {s.job}
           </p>
         </div>
-        <div className="h-24 w-20 rounded flex justify-center items-center">
+        <div className="h-24 w-20 rounded flex justify-center items-center overflow-hidden">
           <Image
             src={s.image}
             alt=""
@@ -56,7 +63,8 @@ export default async function SummaryPage({ params }: Props) {
             style={{ width: "auto", height: "auto", marginTop: "-30px" }}
           />
         </div>
-      </header>
+      </div>
+      </Card>
 
       {!start && (
         <p className="text-center text-sm text-slate-500">
@@ -64,14 +72,18 @@ export default async function SummaryPage({ params }: Props) {
         </p>
       )}
 
-      <Card title="레벨 성장">
+      <Card title="레벨 성장"
+        badge={levelUp != null ? `${sign(levelUp)}${levelUp.toLocaleString()}` : undefined}
+      >
         <Compare
-          before={start ? String(start.level) : "-"}
-          after={String(end.level)}
+          before={start ? start.level.toLocaleString() : "-"}
+          after={end.level.toLocaleString()}
         />
       </Card>
 
-      <Card title="전투력 변화">
+      <Card title="전투력 변화"
+        badge={powerUp != null ? `${sign(powerUp)}${formatKoreanNumber(powerUp)}` : undefined}
+      >
         <Compare
           before={formatKoreanNumber(combat.start?.value ?? null)}
           after={formatKoreanNumber(combat.end?.value ?? null)}
@@ -86,7 +98,7 @@ export default async function SummaryPage({ params }: Props) {
 
       <Card
         title="유니온 레벨"
-        badge={unionUp != null ? `+${unionUp}` : undefined}
+        badge={unionUp != null ? `${sign(unionUp)}${unionUp.toLocaleString()}` : undefined}
       >
         <Compare
           before={start?.unionLevel?.toLocaleString() ?? "-"}
