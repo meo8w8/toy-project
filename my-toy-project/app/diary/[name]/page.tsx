@@ -33,7 +33,7 @@ export default async function SummaryPage({ params }: Props) {
   // 캐릭터 레벨 변화 계산
   const levelUp = diff(end?.level, start?.level);
   // 전투력 변화 계산
-  const powerUp = diff(combat.end?.value, combat.start?.value);
+  const powerUp = diff(combat.end?.value, start ? combat.start?.value : null);
   // 유니온 레벨 변화 계산
   const unionUp = diff(end?.unionLevel, start?.unionLevel);
 
@@ -85,7 +85,7 @@ export default async function SummaryPage({ params }: Props) {
         badge={powerUp != null ? `${sign(powerUp)}${formatKoreanNumber(powerUp)}` : undefined}
       >
         <Compare
-          before={formatKoreanNumber(combat.start?.value ?? null)}
+          before={start ? formatKoreanNumber(combat.start?.value ?? null) : "0"}
           after={formatKoreanNumber(combat.end?.value ?? null)}
         />
         {combat.best && (
