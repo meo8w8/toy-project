@@ -8,7 +8,7 @@ export default function Main({ message }: { message?: string }) {
   const [error, setError] = useState("");
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col items-center justify-center px-4 py-16 text-center">
+    <section className="mx-auto flex max-w-4xl flex-col items-center justify-center py-16 text-center">
       <p className="text-sm tracking-widest text-maple-700">
         MAPLE WRAPPED 2026
       </p>
@@ -22,6 +22,6 @@ export default function Main({ message }: { message?: string }) {
           </p>
         ) : null}
       </div>
-    </div>
+    </section>
   );
 }
