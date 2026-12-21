@@ -8,7 +8,7 @@ export function Header() {
       <nav className="mx-auto flex items-center gap-6 px-4 py-3">
         <Link
           href="/"
-          className="font-bold text-maple-700 flex items-center mx-5"
+          className="font-bold text-maple-700 flex items-center mx-1 md:mx-2 xl:mx-5"
         >
           <Image
             src="/logo.png"
