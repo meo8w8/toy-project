@@ -119,15 +119,16 @@ function itemText(e: EquipItem) {
     : e.item_name;
 }
 
-// 부위 하나의 아이템 글자 목록 (중복 제거)
-function textsOfPart(items: EquipItem[], part: string): string[] {
-  const texts: string[] = [];
-  for (const e of items) {
-    const text = itemText(e);
-    if (e.item_equipment_part === part && !texts.includes(text))
-      texts.push(text);
+// 부위 하나의 아이템 목록 (중복 제거)
+function itemsOfPart(equipItems: EquipItem[], part: string): EquipItem[] {
+  const items: EquipItem[] = [];
+  for (const e of equipItems) {
+    if (e.item_equipment_part !== part)
+      continue;
+    if (!items.some((i) => i.item_name === e.item_name && i.starforce === e.starforce))
+      items.push(e);
   }
-  return texts;
+  return items;
 }
 
 function compareEquipment(prev: ItemEquipment, curr: ItemEquipment): Change[] {
@@ -143,21 +144,30 @@ function compareEquipment(prev: ItemEquipment, curr: ItemEquipment): Change[] {
 
   const changes: Change[] = [];
   for (const part of parts) {
-    const b = textsOfPart(before, part);
-    const a = textsOfPart(after, part);
-    const added = a.filter((t) => !b.includes(t)); // 새로 생긴 아이템 (스타포스 올린 것도 포함)
-    const removed = b.filter((t) => !a.includes(t)); // 어느 프리셋에서도 빠진 아이템
+    const b = itemsOfPart(before, part);
+    const a = itemsOfPart(after, part);
+    const a_b = a.filter((e) => !b.some((i) => i.item_name === e.item_name && i.starforce === e.starforce)); // 새로 생긴 아이템
+    const b_a = b.filter((e) => !a.some((i) => i.item_name === e.item_name && i.starforce === e.starforce)); // 어느 프리셋에서도 빠진 아이템
+    
+    if (a_b.length === 0) continue; // 새 아이템이 없으면 = 프리셋만 바꿔 입은 것
+    
+    const updated: { before: EquipItem; after: EquipItem }[] = [];
+    for (const e of a_b) {
+      const prevItem = b_a.find((i) => i.item_name === e.item_name);
+      if (prevItem) updated.push({ before: prevItem, after: e });
+    }
+    const added = a_b.filter((e) => !updated.some((i) => i.after === e));
+    const removed = b_a.filter((e) => !updated.some((i) => i.before === e));
 
-    if (added.length === 0) continue; // 새 아이템이 없으면 = 프리셋만 바꿔 입은 것
-    const icon = after.find(
-      (e) => e.item_equipment_part === part && added.includes(itemText(e)),
-    )?.item_icon;
+    const length = updated.length + added.length + removed.length;
+
     changes.push({
       category: "장비",
       label: part,
-      before: removed.length > 0 ? removed.join(", ") : null, // 빠진 게 없으면 "신규"로 표시
-      after: added.join(", "),
-      icon,
+      added: added,
+      removed: removed,
+      updated: updated,
+      length: length,
     });
   }
   return changes;

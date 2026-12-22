@@ -110,9 +110,13 @@ export type ChangeCategory = "장비" | "심볼" | "HEXA 코어" | "유니온 �
 export interface Change {
   category: ChangeCategory;
   label: string; // 슬롯명, 심볼명, 코어명, 챔피언 닉네임
-  before: string | null; // 전월에 없었으면 null (= 신규)
-  after: string | null; // 이번 달에 없어졌으면 null (= 해제)
+  before?: string | null; // 전월에 없었으면 null (= 신규)
+  after?: string | null; // 이번 달에 없어졌으면 null (= 해제)
+  added?: EquipItem[] | null; // 추가된 장비
+  removed?: EquipItem[] | null; // 삭제된 장비
+  updated?: { before: EquipItem, after: EquipItem }[] | null; // 변경된 장비
   icon?: string; // 아이콘 URL
   type?: string; // HEXA 코어 타입
   job?: string; // 직업
+  length?: number;  // 총 로우 개수
 }
