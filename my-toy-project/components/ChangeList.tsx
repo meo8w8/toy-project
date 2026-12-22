@@ -38,7 +38,7 @@ export function ChangeList({ changes }: { changes: Change[] }) {
                     <div className="mt-2 space-y-2">
                       {c.updated?.map((u, i) => (
                         <EquipLine key={`upd-${i}`} icon={u.after.item_icon}>
-                          {u.after.item_name} ★{u.before.starforce}
+                          <span className="text-slate-900">{u.after.item_name}</span> ★{u.before.starforce}
                           <span className="mx-2 text-slate-300">→</span>
                           <span className="text-slate-900">★{u.after.starforce}</span>
                         </EquipLine>
@@ -46,22 +46,22 @@ export function ChangeList({ changes }: { changes: Change[] }) {
 
                       {isSwap ? (
                         <EquipLine icon={added[0].item_icon}>
-                          {removed[0].item_name} ★{removed[0].starforce}
+                          {removed[0].item_name} {removed[0].starforce !== "0" ? `★${removed[0].starforce}` : null}
                           <span className="mx-2 text-slate-300">→</span>
-                          <span className="text-slate-900">{added[0].item_name} ★{added[0].starforce}</span>
+                          <span className="text-slate-900">{added[0].item_name} {added[0].starforce !== "0" ? `★${added[0].starforce}` : null}</span>
                         </EquipLine>
                       ) : (
                         <>
                           {added.map((item, i) => (
                             <EquipLine key={`add-${i}`} icon={item.item_icon}>
                               <span className="mr-2 rounded-full bg-green-50 px-2 py-0.5 text-xs font-medium text-green-700">추가</span>
-                              <span className="text-slate-900">{item.item_name} ★{item.starforce}</span>
+                              <span className="text-slate-900">{item.item_name} {item.starforce !== "0" ? `★${item.starforce}` : null}</span>
                             </EquipLine>
                           ))}
                           {removed.map((item, i) => (
                             <EquipLine key={`del-${i}`} icon={item.item_icon}>
                               <span className="mr-2 rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-600">삭제</span>
-                              {item.item_name} ★{item.starforce}
+                              <span className="text-slate-400">{item.item_name} {item.starforce !== "0" ? `★${item.starforce}` : null}</span>
                             </EquipLine>
                           ))}
                         </>
@@ -104,15 +104,15 @@ export function ChangeList({ changes }: { changes: Change[] }) {
                   )}
                   <div className="flex-1">
                     <p className="font-medium">
-                      {c.before && !c.after ? (
+                      {!c.before && c.after ? (
                         <span className="mr-2 rounded-full bg-green-50 px-2 py-0.5 text-xs font-medium text-green-700">추가</span>
-                      ) : (!c.before && c.after ? (<span className="mr-2 rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-600">삭제</span>) : null)} {c.label}
-                      </p>
+                      ) : (c.before && !c.after ? (<span className="mr-2 rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-600">삭제</span>) : null)} {c.label}
+                    </p>
                     <p className="text-slate-500">
-                      {c.before}
+                      {c.before ? (!c.after ? <span className="text-slate-400">{c.before}</span> : c.before) : null}
                       {c.before && c.after ? <span className="mx-2 text-slate-300">→</span> : null}
                       {c.after ? (
-                        <span className={` ${!c.before ? "line-through" : "text-slate-700"}`}>{c.after}</span>
+                        <span className="text-slate-700">{c.after}</span>
                       ) : null}
                     </p>
                   </div>
